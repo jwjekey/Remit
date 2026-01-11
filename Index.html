@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Secure Payment</title>
+    <style>
+        :root { --apple-blue: #0071e3; --apple-gray: #f5f5f7; --apple-text: #1d1d1f; }
+        body { margin: 0; background-color: var(--apple-gray); font-family: -apple-system, sans-serif; color: var(--apple-text); display: flex; justify-content: center; align-items: center; height: 100vh; }
+        .payment-card { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-radius: 28px; padding: 40px 24px; width: 90%; max-width: 350px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05); text-align: center; border: 1px solid rgba(255, 255, 255, 0.3); }
+        .status-pill { display: inline-flex; align-items: center; background: rgba(0, 0, 0, 0.05); padding: 6px 12px; border-radius: 20px; font-size: 13px; margin-bottom: 24px; }
+        .status-dot { width: 6px; height: 6px; background: #ff9f0a; border-radius: 50%; margin-right: 8px; box-shadow: 0 0 8px #ff9f0a; }
+        .amount { font-size: 40px; font-weight: 700; margin-bottom: 32px; }
+        .account-section { background: #ffffff; border-radius: 20px; padding: 20px; margin-bottom: 32px; cursor: pointer; border: 1.5px solid transparent; }
+        .account-section:active { transform: scale(0.97); background: #fafafa; }
+        .btn-pay { background: var(--apple-blue); color: white; border: none; width: 100%; padding: 18px; border-radius: 16px; font-size: 17px; font-weight: 600; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="payment-card" id="main-card">
+    <div class="status-pill">
+        <span class="status-dot"></span>
+        <span id="status-text">입금 확인 대기 중</span>
+    </div>
+    <div style="color: #86868b; margin-bottom: 8px;">송금 요청 금액</div>
+    <div class="amount" id="amount-display">조회 중...</div>
+
+    <div class="account-section" onclick="copyAccount()">
+        <div style="font-size: 14px; color: #86868b;">신한은행 (클릭하여 복사)</div>
+        <div style="font-size: 18px; font-weight: 600;" id="acc-num">110-123-456789</div>
+    </div>
+
+    <button class="btn-pay" onclick="checkStatus()">입금 완료 확인</button>
+</div>
+
+<script>
+    // 1. 내가 만든 구글 주소 연결
+    const API_URL = "https://script.google.com/macros/s/AKfycbzk5oZ5to7Uzt0OeiMWSWBu4_lkxCxw9e92zOAb1S_wzXcEiWODhjgW67L0jjaBq07H/exec";
+    
+    // 주소창에서 id값 가져오기 (예: ?id=1)
+    const urlParams = new URLSearchParams(window.location.search);
+    const orderId = urlParams.get('id') || "1"; 
+
+    // 화면 켜지자마자 금액 가져오기
+    window.onload = () => {
+        fetch(`${API_URL}?action=check&id=${orderId}`)
+        .then(res => res.json())
+        .then(data => {
+            document.getElementById('amount-display').innerText = Number(data.amount).toLocaleString() + "원";
+        });
+    };
+
+    function checkStatus() {
+        fetch(`${API_URL}?action=check&id=${orderId}`)
+        .then(res => res.json())
+        .then(data => {
+            if(data.status === 'Success') {
+                document.getElementById('main-card').innerHTML = "<h2>✅ 결제 완료</h2><p>확인되었습니다!</p>";
+            } else {
+                alert("아직 입금이 확인되지 않았습니다.");
+            }
+        });
+    }
+
+    function copyAccount() {
+        navigator.clipboard.writeText(document.getElementById('acc-num').innerText);
+        alert("계좌번호가 복사되었습니다.");
+    }
+</script>
+</body>
+</html>
